@@ -5,8 +5,7 @@ params ["_crate_array", "_type"];
 _crate = _crate_array select 0;
 LOG_2("[loadSupplyBox] %1/%2 started", _crate, _type);
 
-waitUntil {!isNil "cgqc_start_postInitClient_done"};
-waitUntil {cgqc_start_postInitClient_done};
+waitUntil {!isNil "cgqc_start_settings_done" && {cgqc_start_settings_done}}; // Only needs CBA settings. Was waiting on postInitClient, which never runs on a dedicated server
 if (local _crate) then {
 
 	clearItemCargoGlobal _crate;

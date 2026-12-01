@@ -8,8 +8,7 @@ if !(local _vic) exitWith {};
 
 [_vic, _type] spawn {
 	params ["_vic", "_type"];
-	waitUntil {!isNil "cgqc_start_postInitClient_done"};
-	waitUntil {sleep 1; cgqc_start_postInitClient_done};
+	waitUntil {sleep 1; !isNil "cgqc_start_settings_done" && {cgqc_start_settings_done}}; // Only needs CBA settings. Was waiting on postInitClient, which never runs on a dedicated server
 	LOG_2("[addSpares] %1/%2 started", _vic, _type);
 
 	if (cgqc_config_spares) then
