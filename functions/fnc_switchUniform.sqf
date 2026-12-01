@@ -203,7 +203,10 @@ if !(_skip) then {
 	// load items in new uniform
 	{player addItemToUniform _x} forEach player_items_uniform;
 	{player addItemToVest _x} forEach player_items_vest;
-	{player addItemToBackpack _x} forEach player_items_pack;
+	// For para, the pack items already went in the chest pack
+	if (_camo isNotEqualTo "para") then {
+		{player addItemToBackpack _x} forEach player_items_pack;
+	};
 };
 
 // Set back patch
