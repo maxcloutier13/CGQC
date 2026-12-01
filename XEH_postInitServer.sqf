@@ -3,6 +3,8 @@
 // Start everything server-side
 
 LOG("[CGQC_PostInitServer] === Started =====================================");
+// CBA settings are final (normally already true at this point)
+waitUntil {cgqc_start_settings_done};
 
 addMissionEventHandler ["HandleDisconnect", {
 	params ["_unit", "_id", "_uid", "_name"];

@@ -2,6 +2,8 @@
 // --- postInitClient ----------------------------------------------------------
 // Start everything player related
 LOG("[CGQC_PostInitClient] === Started =====================================");
+// CBA settings are final (normally already true at this point)
+waitUntil {cgqc_start_settings_done};
 
 [] spawn {
 	// Black silence
