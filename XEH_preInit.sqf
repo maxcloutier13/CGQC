@@ -1157,10 +1157,9 @@ cgqc_unconscious_sounds = [
 #include "\cgqc\cfg\cfg_paxUnits.hpp"
 
 // Loading UI functions
-_landnav = [] spawn compile PreprocessFileLineNumbers "\cgqc\dialogs\landnav_fnc.sqf";
-waitUntil {scriptDone _landnav};
-_convoy = [] spawn compile PreprocessFileLineNumbers "\cgqc\dialogs\convoy_fnc.sqf";
-waitUntil {scriptDone _convoy};
+// These files only define functions: load them directly
+call compile preprocessFileLineNumbers "\cgqc\dialogs\landnav_fnc.sqf";
+call compile preprocessFileLineNumbers "\cgqc\dialogs\convoy_fnc.sqf";
 
 // Loadout functions
 #include "\CGQC\loadouts\vanilla\loadouts.hpp"
