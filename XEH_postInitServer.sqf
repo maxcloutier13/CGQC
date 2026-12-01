@@ -136,7 +136,7 @@ cgqc_int_addRandomItems = {
 						{
 							_vest addItemCargoGlobal [_x, 1];
 							LOG_1("[CGQC_Killed] - Throwables: Giving %1", _x);
-						} forEach y_throwables;
+						} forEach _throwables;
 					};
 					if (cgqc_looting_handgun || _handgun isNotEqualTo "") then {
 						LOG("[CGQC_Killed] - Giving handgun and ammo");
