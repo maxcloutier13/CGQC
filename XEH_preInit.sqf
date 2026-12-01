@@ -17,6 +17,7 @@ if (isServer) then {
 cgqc_start_preInit_done = false;
 cgqc_start_postInitClient_done = false;
 cgqc_start_postInitServer_done = false;
+cgqc_start_settings_done = false; // CBA settings are final (set by the CBA_settingsInitialized handler below)
 cgqc_start_2023_preInit_done = false;
 
 // *** Stats  **********************
@@ -1169,14 +1170,19 @@ call compile preprocessFileLineNumbers "\cgqc\dialogs\convoy_fnc.sqf";
 #include "\CGQC\loadouts\unsung\loadouts.hpp"
 #include "\CGQC\loadouts\ifa3\loadouts.hpp"
 
-//Sets radio channel names
-[0] spawn CGQC_fnc_nameRadios;
-
-// Set PTT Delay
-_delay = [0.5] call acre_api_fnc_setPTTDelay;
-// Lock superfluous channels
-["globside"] call CGQC_fnc_lockChannels;
-
+// Things that read CBA settings must wait until the settings are final (server/mission values
+// are only guaranteed once CBA_settingsInitialized fires, after preInit, before postInit)
+["CBA_settingsInitialized", {
+	LOG("[CGQC_preInit] CBA settings initialized");
+	//Sets radio channel names
+	[0] call CGQC_fnc_nameRadios;
+	// Set PTT Delay
+	[0.5] call acre_api_fnc_setPTTDelay;
+	// Lock superfluous channels
+	["globside"] call CGQC_fnc_lockChannels;
+	// Everything waiting only on settings can go now
+	cgqc_start_settings_done = true;
+}] call CBA_fnc_addEventHandler;
 // Fonctions customs
 CGQC_int_allHumanPlayers = {
     // Returns all humans
