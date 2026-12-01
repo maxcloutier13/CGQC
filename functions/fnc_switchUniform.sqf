@@ -1,7 +1,7 @@
 #include "\CGQC\script_component.hpp"
 // --- switchUniform ----------------------------------------------------------
 // Switch player uniform
-params ["_camo", ["_fromLoadout", false]];
+params ["_camo", ["_fromLoadout", false], ["_showIconReminder", true]];
 LOG_2("[switchUniform] %1/Show:%2 started", _camo, _fromLoadout);
 
 // Transition/text
@@ -118,12 +118,13 @@ switch (_camo) do {
 			// Parachute
 			_backpack_new  = "B_Parachute";
 			// Icon Indicator
-			[] spawn {
+			[_showIconReminder] spawn {
+				params ["_showIconReminder"];
 				// Drop parachute action ---------------------------------------------------------------------------------------------------------------
 				_action = [ "menu_self_dropPara", " Remove Parachute", "CGQC\textures\cgqc_ace_para", {["para", false] spawn CGQC_fnc_perksBasic}, {cgqc_perks_para && isTouchingGround player} ] call ace_interact_menu_fnc_createAction;
 				cgqc_actions_dropPara = [ player, 1, ["ACE_SelfActions"], _action ] call  ace_interact_menu_fnc_addActionToObject;
 				// Paradrop
-				while {cgqc_perks_para} do {
+				while {cgqc_perks_para && _showIconReminder} do {
 					[format["<img size= '1' style='vertical-align:bottom' shadow='false' image='\cgqc\textures\cgqc_ace_para.paa'/>"]
 					, 1.05, 0.2, 3, 2] spawn BIS_fnc_dynamicText;
 					sleep 3;

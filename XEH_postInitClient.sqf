@@ -440,7 +440,8 @@ player addEventHandler ["OpticsSwitch", {
 	params ["_unit", "_isUnconscious"];
 	// Not a player? Get out
 	_unitIsPlayer = hasInterface && {_unit isEqualTo ace_player};
-	if !(_unitIsPlayer) exitWith {LOG("[Unconscious] - Not a player. Getting out");};
+	_name = name _unit;
+	if !(_unitIsPlayer) exitWith {LOG_1("[Unconscious] - %1 Not a player. Getting out", _name);};
 	LOG_2("[Unconscious] - %1 is down? %2", name _unit, _isUnconscious);
 	// Not local: get out.
 	if !(local _unit) exitWith {LOG("[Unconscious] - Not Local. Getting out");};
@@ -548,6 +549,20 @@ player addEventHandler ["GetInMan", {
 			sleep 5;
 			cutText ["", "PLAIN", 3, false, true];
 		};
+	};
+}];
+
+// Prevent pulling gun out when disembarking
+player addEventHandler ["GetOutMan", {
+	params ["_unit", "_vehicle"];
+	if (cgqc_player_undercover) then {
+		[_unit] spawn {
+			params ["_unit"];
+			_unit setCaptive false;
+			sleep 1;
+			_unit setCaptive true;
+		};
+
 	};
 }];
 
@@ -704,6 +719,13 @@ if !(_findLoadout) then { // Skip if loadout was found and loaded
 	};
 };
 
+// Deploy to vehicle if the unit is tagged for it
+_spawnVic = player getVariable ['cgqc_var_spawnInVic', "None"];
+if (_spawnVic isNotEqualTo "None") then {
+	// Attempt to move the player to the specified vehicle
+	_vic = call compile _spawnVic;
+	player moveInCargo _vic;
+};
 
 // set back custom patch
 [] call CGQC_fnc_setPatch;
@@ -713,15 +735,12 @@ if !(_findLoadout) then { // Skip if loadout was found and loaded
 	waitUntil {sleep 1;CGQC_playerLoaded};
 	if (cgqc_config_cigs) then {
 		_light = selectRandom ["cigs_matches", "cigs_lighter"];
-		if !([player, _light] call ace_common_fnc_hasMagazine) then {player addItem _light;};
+		if (!([player, "cigs_matches"] call ace_common_fnc_hasMagazine) && !([player, "cigs_lighter"] call ace_common_fnc_hasMagazine)) then {player addItem _light;};
 		_cigPack = selectRandom [
 			"cigs_black_devil_cigpack",
 			"cigs_craven_cigpack",
-			"cigs_eckstein_cigpack",
 			"cigs_lucky_strike_cigpack",
-			"cigs_morley_cigpack",
-			"cigs_baja_blast_cigpack",
-			"cigs_crayons_crayonpack"
+			"cigs_morley_cigpack"
 			];
 		if !([player, _cigPack] call ace_common_fnc_hasMagazine) then {player addItem _cigPack;};
 	};
@@ -831,6 +850,8 @@ cgqc_map_playerPosition = _map ctrlAddEventHandler ["Draw", {
 }];
 
 
+
+
 [] spawn {
 	sleep 10;
 	// If zeus, setup radios
@@ -864,6 +885,7 @@ cgqc_map_playerPosition = _map ctrlAddEventHandler ["Draw", {
 			[] call CGQC_int_setZeusRadios;
 		};
 	};
+	/*
 	sleep 15;
 	LOG("[CGQC_PostInitClient] - Checking for snapshots");
 	// Check if a snapshot exists
@@ -917,5 +939,6 @@ cgqc_map_playerPosition = _map ctrlAddEventHandler ["Draw", {
 	if (_snapshotFound) then {
 		[_snapIntro, [_snapTxt], ["--- Check Arsenal to Load ---", 1.1], false] call CBA_fnc_notify;
 	};
+	*/
 };
 LOG("[CGQC_PostInitClient] === Done =====================================");
