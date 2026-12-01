@@ -247,38 +247,42 @@ if (cgqc_player_loadAll) then {
 
 
 ["CGQC_event_yeet", {
-	params ["_unit"];
-	LOG_1("Unit %1 has been yeeted", name _unit);
-	_unit setVelocity [0, 0, 200];
-	hint "Bon... kessé t'as faite encore?";
-	sleep 5;
-	hint "Chill. Voici un parachute. Tu vas retrouver ton backpack une fois au sol ;o)";
-	_backpack = backpack _unit;
-	_items = backpackItems _unit;
-	removeBackpack _unit;
-	_unit addBackpack "B_Parachute";
-	[]spawn {
-		waitUntil {getPosATL _unit select 2 < 100};  // Wait until the _unit's altitude is less than 100 meters
-		_unit action ["OpenParachute", _unit];  // Open the parachute for the _unit
-	};
-	//Make temporarily invincible
-	while {isDamageAllowed _unit} do
-	{
-		_unit allowDamage false;
-		sleep 0.5;
-	};
-	waitUntil{sleep 1;isTouchingGround _unit};
-	removeBackpack _unit;
-	_unit addBackpack _backpack;
-	{
-		_unit addItemToBackpack _x;
-	}forEach _items;
-	sleep 1;
-	hint "Ton backpack is back";
-	while {!isDamageAllowed _unit} do
-	{
-		_unit allowDamage true;
-		sleep 0.5;
+	// CBA event handlers run unscheduled: do the sleeping part in a spawned script
+	_this spawn {
+		params ["_unit"];
+		LOG_1("Unit %1 has been yeeted", name _unit);
+		_unit setVelocity [0, 0, 200];
+		hint "Bon... kessé t'as faite encore?";
+		sleep 5;
+		hint "Chill. Voici un parachute. Tu vas retrouver ton backpack une fois au sol ;o)";
+		private _backpack = backpack _unit;
+		private _items = backpackItems _unit;
+		removeBackpack _unit;
+		_unit addBackpack "B_Parachute";
+		[_unit] spawn {
+			params ["_unit"];
+			waitUntil {sleep 0.1; (getPosATL _unit select 2) < 100};  // Wait until the _unit's altitude is less than 100 meters
+			_unit action ["OpenParachute", _unit];  // Open the parachute for the _unit
+		};
+		//Make temporarily invincible
+		while {isDamageAllowed _unit} do
+		{
+			_unit allowDamage false;
+			sleep 0.5;
+		};
+		waitUntil {sleep 1; isTouchingGround _unit};
+		removeBackpack _unit;
+		_unit addBackpack _backpack;
+		{
+			_unit addItemToBackpack _x;
+		} forEach _items;
+		sleep 1;
+		hint "Ton backpack is back";
+		while {!isDamageAllowed _unit} do
+		{
+			_unit allowDamage true;
+			sleep 0.5;
+		};
 	};
 }] call CBA_fnc_addEventHandler;
 
