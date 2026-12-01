@@ -378,7 +378,7 @@ if (cgqc_player_loadAll) then {
 ["cgqc_event_skiptime", {
 	params ["_year", "_month", "_day", "_hour", "_min"];
 	LOG("[cgqc_event_skiptime] - Started");
-	setDate [y_year, y_month, y_day, y_hour, y_min]
+	setDate [_year, _month, _day, _hour, _min];
 }] call CBA_fnc_addEventHandler;
 
 // Player picks up something event
