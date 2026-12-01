@@ -156,7 +156,7 @@ cgqc_int_addRandomItems = {
 						LOG("[CGQC_Killed] - Giving Launcher and ammo");
 						_launcher_magCount = floor random cgqc_looting_launcher_amnt;
 						_killed addWeapon _launcher;
-						_killed addPrimaryWeaponItem _launcher_mag;
+						_killed addSecondaryWeaponItem _launcher_mag;
 						[[_pack, _vest, _uniform], _launcher_mag, _launcher_magCount] call cgqc_int_putIncontainer;
 					};
 					if (cgqc_looting_common) then {
