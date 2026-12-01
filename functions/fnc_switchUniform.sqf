@@ -29,7 +29,7 @@ _goggles_new = "";
 switch (_camo) do {
 	case "diver": //Diver time
 	{
-		if ((uniform player find["diver", 0]) > 0 || (uniform player find["wetsuit", 0]) > 0) then {
+		if ((uniform player find["diver", 0]) > -1 || (uniform player find["wetsuit", 0]) > -1) then {
 			_skip = true;
 			_skip_msg = "T'as déja un suit de diver, dummy! Skipping.";
 		};
@@ -51,11 +51,11 @@ switch (_camo) do {
 				//hint "Rebreather";
 				// Black backpack
 				player_backpack_old = toLower player_backpack_old;
-				if ((player_backpack_old find["radiobag", 0]) > 0) then {_backpack_new = "cgqc_pack_mk1_radiobag_black";};
-				if ((player_backpack_old find["assault", 0]) > 0) then {_backpack_new = "cgqc_pack_mk1_assault_black";};
-				if ((player_backpack_old find["carryall", 0]) > 0) then {_backpack_new = "cgqc_pack_mk1_carryall_black";};
-				if ((player_backpack_old find["kitbag", 0]) > 0) then {_backpack_new = "cgqc_pack_mk1_kitbag_black";};
-				if ((player_backpack_old find["magic", 0]) > 0) then {_backpack_new = "cgqc_pack_mk1_magic";};
+				if ((player_backpack_old find["radiobag", 0]) > -1) then {_backpack_new = "cgqc_pack_mk1_radiobag_black";};
+				if ((player_backpack_old find["assault", 0]) > -1) then {_backpack_new = "cgqc_pack_mk1_assault_black";};
+				if ((player_backpack_old find["carryall", 0]) > -1) then {_backpack_new = "cgqc_pack_mk1_carryall_black";};
+				if ((player_backpack_old find["kitbag", 0]) > -1) then {_backpack_new = "cgqc_pack_mk1_kitbag_black";};
+				if ((player_backpack_old find["magic", 0]) > -1) then {_backpack_new = "cgqc_pack_mk1_magic";};
 				//hint "Black backpacks";
 			} else{ // Default stuff
 				_vest_new = player_vest_old;
@@ -87,7 +87,7 @@ switch (_camo) do {
 			_skip = true;
 			_skip_msg = parseText ("<br/>" + "<br/>" + "<br/>" + "<br/>" + "T'as déja un backpack sur ton chest!"+ "<br/>" + "Skipping.");
 		};
-		if ((backpack player find["chute", 0]) > 0) then {
+		if ((backpack player find["chute", 0]) > -1) then {
 			_skip = true;
 			_skip_msg = parseText ("<br/>" + "<br/>" + "<br/>" + "<br/>" + "T'as déja un parachute, dummy!" + "<br/>" + "Arrange toi tout seul.");
 		};
@@ -143,11 +143,11 @@ switch (_camo) do {
 		_goggles_new = player_goggles_old;
 		// Check backpack variant
 		player_backpack_old = toLower player_backpack_old;
-		if ((player_backpack_old find["radiobag", 0]) > 0) then {_backpack_new = _backpack_new + "_radiobag";};
-		if ((player_backpack_old find["assault", 0]) > 0) then {_backpack_new = _backpack_new + "_assault";};
-		if ((player_backpack_old find["carryall", 0]) > 0) then {	_backpack_new = _backpack_new + "_carryall";};
-		if ((player_backpack_old find["kitbag", 0]) > 0) then {	_backpack_new = _backpack_new + "_kitbag";};
-		if ((player_backpack_old find["magic", 0]) > 0) then {	_backpack_new = _backpack_new + "_magic";};
+		if ((player_backpack_old find["radiobag", 0]) > -1) then {_backpack_new = _backpack_new + "_radiobag";};
+		if ((player_backpack_old find["assault", 0]) > -1) then {_backpack_new = _backpack_new + "_assault";};
+		if ((player_backpack_old find["carryall", 0]) > -1) then {	_backpack_new = _backpack_new + "_carryall";};
+		if ((player_backpack_old find["kitbag", 0]) > -1) then {	_backpack_new = _backpack_new + "_kitbag";};
+		if ((player_backpack_old find["magic", 0]) > -1) then {	_backpack_new = _backpack_new + "_magic";};
 
 		// Sets base names
 		if (_camo == "tan") then {
@@ -162,17 +162,17 @@ switch (_camo) do {
 		};
 
 		// ------- Helmet -------------------------------------------------------------------------------
-		if ((player_helmet_old find["_medic", 0]) > 0) then {
+		if ((player_helmet_old find["_medic", 0]) > -1) then {
 			_helmet_new = _helmet_new + "_medic";
 		};
 		// ------- vest -------------------------------------------------------------------------------
-		if ((player_vest_old find["_ar", 0]) > 0) then {
+		if ((player_vest_old find["_ar", 0]) > -1) then {
 			_vest_new = _vest_new + "_ar";
 		};
-		if ((player_vest_old find["_lr", 0]) > 0) then {
+		if ((player_vest_old find["_lr", 0]) > -1) then {
 			_vest_new = _vest_new + "_lr";
 		};
-		if ((player_vest_old find["_rf", 0]) > 0) then {
+		if ((player_vest_old find["_rf", 0]) > -1) then {
 			_vest_new = _vest_new + "_rf";
 		};
 	};
