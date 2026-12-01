@@ -3,6 +3,8 @@
 // Start everything server-side
 
 LOG("[CGQC_PostInitServer] === Started =====================================");
+// CBA settings are final (normally already true at this point)
+waitUntil {cgqc_start_settings_done};
 
 addMissionEventHandler ["HandleDisconnect", {
 	params ["_unit", "_id", "_uid", "_name"];
@@ -10,6 +12,35 @@ addMissionEventHandler ["HandleDisconnect", {
 	// [_unit, "save"] spawn CGQC_fnc_snapshot;
 	false;// Prevents from turning into AI
 }];
+
+// Loot helpers (server only). Defined once here instead of on every death, on every machine.
+// Put items in the first container that exists
+cgqc_int_putIncontainer = {
+	params ["_containers", "_item", "_amount"];
+	if (_item isEqualTo "" || {_amount < 1}) exitWith {};
+	private _index = _containers findIf {!isNil "_x" && {!isNull _x}};
+	if (_index < 0) exitWith {};
+	private _container = _containers select _index;
+	LOG_3("[CGQC_Killed] - Adding %1 %2 to %3", _amount, _item, _container);
+	_container addItemCargoGlobal [_item, _amount];
+};
+cgqc_int_addRandomItems = {
+	params ["_items", "_chance", "_max", "_containers"];
+	_items = _items splitString ", ";
+	{
+		private _item = trim _x;
+		private _roll = floor random 100;
+		if (_roll < _chance) then {
+			// Win! Adding item
+			LOG_1("Adding %1", _x);
+			private _amount = floor random (_max + 1);
+			if (_amount isEqualTo 0) then {
+				_amount = 1
+			};
+			[_containers, _item, _amount] call cgqc_int_putIncontainer;
+		};
+	} forEach _items;
+};
 
 // Custom eventHandler on all units
 ["CAManBase", "init",
@@ -20,34 +51,6 @@ addMissionEventHandler ["HandleDisconnect", {
 			cgqc_kill_killer = _killer;
 			cgqc_kill_instigator = _instigator;
 			cgqc_kill_useEffects = _useEffects;
-			cgqc_int_putIncontainer = {
-				params ["_containers", "_item", "_amount"];
-				_count = count _containers;
-				for "_i" from 0 to _count do {
-					_container = _containers select _i;
-					if !(isNil "_container") exitWith {
-					LOG_3("CGQC_Killed] - Adding %1 %2 to %3", _amount, _item, _container);
-					_container addItemCargoGlobal [_item, _amount];
-				};
-			};
-		};
-		cgqc_int_addRandomItems = {
-			params ["_items", "_chance", "_max", "_containers"];
-			_items = _items splitString ", ";
-			{
-				_item = trim _x;
-				_roll = floor random 100;
-				if (_roll < _chance) then {
-					// Win! Adding item
-					LOG_1("Adding %1", _x);
-					_amount = floor random (_max + 1);
-					if (_amount isEqualTo 0) then {
-						_amount = 1
-					};
-					[_containers, _item, _amount] call cgqc_int_putIncontainer;
-				};
-			} forEach _items;
-		};
 		if (isServer) then {
 			LOG("[CGQC_Killed] On server ");
 			if !(isPlayer _killed) then {
@@ -105,11 +108,11 @@ addMissionEventHandler ["HandleDisconnect", {
 					LOG("[CGQC_Killed] Loot restriction is ON ");
 					// Keep track of items
 					_handgun = handgunWeapon _killed;
-					_handgun_mag = handgunMagazine _killed select 0;
+					_handgun_mag = (handgunMagazine _killed) param [0, ""];
 					_gun = primaryWeapon _killed;
-					_gun_mag = primaryWeaponMagazine _killed select 0;
+					_gun_mag = (primaryWeaponMagazine _killed) param [0, ""];
 					_launcher = secondaryWeapon _killed;
-					_launcher_mag = secondaryWeaponMagazine _killed select 0;
+					_launcher_mag = (secondaryWeaponMagazine _killed) param [0, ""];
 					_uniform = uniformContainer _killed;
 					_vest = vestContainer _killed;
 					_pack = backpackContainer _killed;
@@ -136,27 +139,27 @@ addMissionEventHandler ["HandleDisconnect", {
 						{
 							_vest addItemCargoGlobal [_x, 1];
 							LOG_1("[CGQC_Killed] - Throwables: Giving %1", _x);
-						} forEach y_throwables;
+						} forEach _throwables;
 					};
-					if (cgqc_looting_handgun || _handgun isNotEqualTo "") then {
+					if (cgqc_looting_handgun && {_handgun isNotEqualTo ""}) then {
 						LOG("[CGQC_Killed] - Giving handgun and ammo");
 						_handgun_magCount = floor random cgqc_looting_handgun_amnt;
 						_killed addWeapon _handgun;
-						_killed addHandgunItem _handgun_mag;
+						if (_handgun_mag isNotEqualTo "") then {_killed addHandgunItem _handgun_mag;};
 						[[_vest, _pack, _uniform], _handgun_mag, _handgun_magCount] call cgqc_int_putIncontainer;
 					};
-					if (cgqc_looting_gun || _gun isNotEqualTo "") then {
+					if (cgqc_looting_gun && {_gun isNotEqualTo ""}) then {
 						LOG("[CGQC_Killed] - Giving gun and ammo");
 						_gun_magCount = floor random cgqc_looting_gun_amnt;
 						_killed addWeapon _gun;
-						_killed addPrimaryWeaponItem _gun_mag;
+						if (_gun_mag isNotEqualTo "") then {_killed addPrimaryWeaponItem _gun_mag;};
 						[[_vest, _pack, _uniform], _gun_mag, _gun_magCount] call cgqc_int_putIncontainer;
 					};
-					if (cgqc_looting_launcher || _launcher isNotEqualTo "") then {
+					if (cgqc_looting_launcher && {_launcher isNotEqualTo ""}) then {
 						LOG("[CGQC_Killed] - Giving Launcher and ammo");
 						_launcher_magCount = floor random cgqc_looting_launcher_amnt;
 						_killed addWeapon _launcher;
-						_killed addPrimaryWeaponItem _launcher_mag;
+						if (_launcher_mag isNotEqualTo "") then {_killed addSecondaryWeaponItem _launcher_mag;};
 						[[_pack, _vest, _uniform], _launcher_mag, _launcher_magCount] call cgqc_int_putIncontainer;
 					};
 					if (cgqc_looting_common) then {

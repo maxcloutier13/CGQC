@@ -2,6 +2,8 @@
 // --- postInitClient ----------------------------------------------------------
 // Start everything player related
 LOG("[CGQC_PostInitClient] === Started =====================================");
+// CBA settings are final (normally already true at this point)
+waitUntil {cgqc_start_settings_done};
 
 [] spawn {
 	// Black silence
@@ -14,6 +16,26 @@ LOG("[CGQC_PostInitClient] === Started =====================================");
 
 // set side
 cgqc_player_side = side player;
+
+// Player variables (moved from preInit, where player is still null)
+player setVariable ["cgqc_player_rank", 0, true];
+player setVariable ["cgqc_player_isSL", false, true];
+player setVariable ["cgqc_player_isTL", false, true];
+player setVariable ["cgqc_player_is2IC", false, true];
+player setVariable ["cgqc_player_role", cgqc_player_role, true];
+player setVariable ["cgqc_player_role_optic", cgqc_player_role_optic, true];
+player setVariable ["CGQC_player_teamColor", "MAIN", true];
+player setVariable ["cgqc_player_roleType", "None", true];
+player setVariable ["cgqc_player_wakeup_time", 0, true];
+
+// Event to catch the player's controlled UAV (moved from preInit)
+player addEventHandler ["VisionModeChanged", {
+	params ["_person", "_visionMode", "_TIindex", "_visionModePrev", "_TIindexPrev", "_vehicle", "_turret"];
+	if !(alive player) exitWith {};
+	if (_vehicle isEqualTo (getConnectedUAV player)) then {
+		cgqc_player_uav = _vehicle;
+	};
+}];
 
 // === Check for custom Equipment loadouts  ====================================================================================================
 cgqc_customLoadout = player getVariable ["cgqc_var_startingLoadout", "basic"];
@@ -247,38 +269,42 @@ if (cgqc_player_loadAll) then {
 
 
 ["CGQC_event_yeet", {
-	params ["_unit"];
-	LOG_1("Unit %1 has been yeeted", name _unit);
-	_unit setVelocity [0, 0, 200];
-	hint "Bon... kessé t'as faite encore?";
-	sleep 5;
-	hint "Chill. Voici un parachute. Tu vas retrouver ton backpack une fois au sol ;o)";
-	_backpack = backpack _unit;
-	_items = backpackItems _unit;
-	removeBackpack _unit;
-	_unit addBackpack "B_Parachute";
-	[]spawn {
-		waitUntil {getPosATL _unit select 2 < 100};  // Wait until the _unit's altitude is less than 100 meters
-		_unit action ["OpenParachute", _unit];  // Open the parachute for the _unit
-	};
-	//Make temporarily invincible
-	while {isDamageAllowed _unit} do
-	{
-		_unit allowDamage false;
-		sleep 0.5;
-	};
-	waitUntil{sleep 1;isTouchingGround _unit};
-	removeBackpack _unit;
-	_unit addBackpack _backpack;
-	{
-		_unit addItemToBackpack _x;
-	}forEach _items;
-	sleep 1;
-	hint "Ton backpack is back";
-	while {!isDamageAllowed _unit} do
-	{
-		_unit allowDamage true;
-		sleep 0.5;
+	// CBA event handlers run unscheduled: do the sleeping part in a spawned script
+	_this spawn {
+		params ["_unit"];
+		LOG_1("Unit %1 has been yeeted", name _unit);
+		_unit setVelocity [0, 0, 200];
+		hint "Bon... kessé t'as faite encore?";
+		sleep 5;
+		hint "Chill. Voici un parachute. Tu vas retrouver ton backpack une fois au sol ;o)";
+		private _backpack = backpack _unit;
+		private _items = backpackItems _unit;
+		removeBackpack _unit;
+		_unit addBackpack "B_Parachute";
+		[_unit] spawn {
+			params ["_unit"];
+			waitUntil {sleep 0.1; (getPosATL _unit select 2) < 100};  // Wait until the _unit's altitude is less than 100 meters
+			_unit action ["OpenParachute", _unit];  // Open the parachute for the _unit
+		};
+		//Make temporarily invincible
+		while {isDamageAllowed _unit} do
+		{
+			_unit allowDamage false;
+			sleep 0.5;
+		};
+		waitUntil {sleep 1; isTouchingGround _unit};
+		removeBackpack _unit;
+		_unit addBackpack _backpack;
+		{
+			_unit addItemToBackpack _x;
+		} forEach _items;
+		sleep 1;
+		hint "Ton backpack is back";
+		while {!isDamageAllowed _unit} do
+		{
+			_unit allowDamage true;
+			sleep 0.5;
+		};
 	};
 }] call CBA_fnc_addEventHandler;
 
@@ -378,7 +404,7 @@ if (cgqc_player_loadAll) then {
 ["cgqc_event_skiptime", {
 	params ["_year", "_month", "_day", "_hour", "_min"];
 	LOG("[cgqc_event_skiptime] - Started");
-	setDate [y_year, y_month, y_day, y_hour, y_min]
+	setDate [_year, _month, _day, _hour, _min];
 }] call CBA_fnc_addEventHandler;
 
 // Player picks up something event

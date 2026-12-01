@@ -29,17 +29,12 @@ _goggles_new = "";
 switch (_camo) do {
 	case "diver": //Diver time
 	{
-		if ((uniform player find["diver", 0]) > 0 || (uniform player find["wetsuit", 0]) > 0) then {
+		if ((uniform player find["diver", 0]) > -1 || (uniform player find["wetsuit", 0]) > -1) then {
 			_skip = true;
 			_skip_msg = "T'as déja un suit de diver, dummy! Skipping.";
 		};
 		if (_skip) then {
-			// Reset everything as it was...
-			_helmet_new = player_helmet_old;
-			_uniform_new = player_uniform_old;
-			_vest_new = player_vest_old;
-			_backpack_new = player_backpack_old;
-			_goggles_new = player_goggles_old;
+			// Nothing gets changed when skipping
 			[_skip_msg, 0, 0, 2, 2] spawn BIS_fnc_dynamicText;
 		}else{//Keep proceeding
 			["prep"] call CGQC_fnc_switchStuff;
@@ -51,11 +46,11 @@ switch (_camo) do {
 				//hint "Rebreather";
 				// Black backpack
 				player_backpack_old = toLower player_backpack_old;
-				if ((player_backpack_old find["radiobag", 0]) > 0) then {_backpack_new = "cgqc_pack_mk1_radiobag_black";};
-				if ((player_backpack_old find["assault", 0]) > 0) then {_backpack_new = "cgqc_pack_mk1_assault_black";};
-				if ((player_backpack_old find["carryall", 0]) > 0) then {_backpack_new = "cgqc_pack_mk1_carryall_black";};
-				if ((player_backpack_old find["kitbag", 0]) > 0) then {_backpack_new = "cgqc_pack_mk1_kitbag_black";};
-				if ((player_backpack_old find["magic", 0]) > 0) then {_backpack_new = "cgqc_pack_mk1_magic";};
+				if ((player_backpack_old find["radiobag", 0]) > -1) then {_backpack_new = "cgqc_pack_mk1_radiobag_black";};
+				if ((player_backpack_old find["assault", 0]) > -1) then {_backpack_new = "cgqc_pack_mk1_assault_black";};
+				if ((player_backpack_old find["carryall", 0]) > -1) then {_backpack_new = "cgqc_pack_mk1_carryall_black";};
+				if ((player_backpack_old find["kitbag", 0]) > -1) then {_backpack_new = "cgqc_pack_mk1_kitbag_black";};
+				if ((player_backpack_old find["magic", 0]) > -1) then {_backpack_new = "cgqc_pack_mk1_magic";};
 				//hint "Black backpacks";
 			} else{ // Default stuff
 				_vest_new = player_vest_old;
@@ -68,13 +63,16 @@ switch (_camo) do {
 			// Keep old mask in backpack
 			player addItemToBackpack player_goggles_old;
 
-			// Diver actions ----------------------------------------
-			// Drop Diving suit ---------------------------------------------------------------------------------------------------------------
-			_action = [ "menu_self_dropDiver", "Remove Diving suit", "CGQC\textures\cgqc_ace_dive", {["diver", false] spawn CGQC_fnc_perksBasic}, {cgqc_perks_diver_suit_on && isTouchingGround player} ] call ace_interact_menu_fnc_createAction;
-			_adding = [ player, 1, ["ACE_SelfActions"], _action ] call  ace_interact_menu_fnc_addActionToObject;
-			// Diver suit back on ---------------------------------------------------------------------------------------------------------------
-			_action = [ "menu_self_kitDiver", "Plongeur: Suit up", "CGQC\textures\cgqc_ace_dive", {["diver", false] spawn CGQC_fnc_switchUniform}, {cgqc_perks_diver && isTouchingGround player} ] call ace_interact_menu_fnc_createAction;
-			_adding = [ player, 1, ["ACE_SelfActions", "menu_self_cgqc"], _action ] call  ace_interact_menu_fnc_addActionToObject;
+			// Diver actions (only once per unit, they were stacking on every suit-up) ----------------
+			if !(player getVariable ["cgqc_diverActions_added", false]) then {
+				player setVariable ["cgqc_diverActions_added", true];
+				// Drop Diving suit ---------------------------------------------------------------------------------------------------------------
+				private _action = [ "menu_self_dropDiver", "Remove Diving suit", "CGQC\textures\cgqc_ace_dive", {["diver", false] spawn CGQC_fnc_perksBasic}, {cgqc_perks_diver_suit_on && isTouchingGround player} ] call ace_interact_menu_fnc_createAction;
+				[ player, 1, ["ACE_SelfActions"], _action ] call ace_interact_menu_fnc_addActionToObject;
+				// Diver suit back on ---------------------------------------------------------------------------------------------------------------
+				_action = [ "menu_self_kitDiver", "Plongeur: Suit up", "CGQC\textures\cgqc_ace_dive", {["diver", false] spawn CGQC_fnc_switchUniform}, {cgqc_perks_diver && isTouchingGround player} ] call ace_interact_menu_fnc_createAction;
+				[ player, 1, ["ACE_SelfActions"], _action ] call ace_interact_menu_fnc_addActionToObject;
+			};
 			// Add diver perks
 			cgqc_perks_diver = true;
 			cgqc_perks_diver_suit_on = true;
@@ -87,7 +85,7 @@ switch (_camo) do {
 			_skip = true;
 			_skip_msg = parseText ("<br/>" + "<br/>" + "<br/>" + "<br/>" + "T'as déja un backpack sur ton chest!"+ "<br/>" + "Skipping.");
 		};
-		if ((backpack player find["chute", 0]) > 0) then {
+		if ((backpack player find["chute", 0]) > -1) then {
 			_skip = true;
 			_skip_msg = parseText ("<br/>" + "<br/>" + "<br/>" + "<br/>" + "T'as déja un parachute, dummy!" + "<br/>" + "Arrange toi tout seul.");
 		};
@@ -143,11 +141,11 @@ switch (_camo) do {
 		_goggles_new = player_goggles_old;
 		// Check backpack variant
 		player_backpack_old = toLower player_backpack_old;
-		if ((player_backpack_old find["radiobag", 0]) > 0) then {_backpack_new = _backpack_new + "_radiobag";};
-		if ((player_backpack_old find["assault", 0]) > 0) then {_backpack_new = _backpack_new + "_assault";};
-		if ((player_backpack_old find["carryall", 0]) > 0) then {	_backpack_new = _backpack_new + "_carryall";};
-		if ((player_backpack_old find["kitbag", 0]) > 0) then {	_backpack_new = _backpack_new + "_kitbag";};
-		if ((player_backpack_old find["magic", 0]) > 0) then {	_backpack_new = _backpack_new + "_magic";};
+		if ((player_backpack_old find["radiobag", 0]) > -1) then {_backpack_new = _backpack_new + "_radiobag";};
+		if ((player_backpack_old find["assault", 0]) > -1) then {_backpack_new = _backpack_new + "_assault";};
+		if ((player_backpack_old find["carryall", 0]) > -1) then {	_backpack_new = _backpack_new + "_carryall";};
+		if ((player_backpack_old find["kitbag", 0]) > -1) then {	_backpack_new = _backpack_new + "_kitbag";};
+		if ((player_backpack_old find["magic", 0]) > -1) then {	_backpack_new = _backpack_new + "_magic";};
 
 		// Sets base names
 		if (_camo == "tan") then {
@@ -162,17 +160,17 @@ switch (_camo) do {
 		};
 
 		// ------- Helmet -------------------------------------------------------------------------------
-		if ((player_helmet_old find["_medic", 0]) > 0) then {
+		if ((player_helmet_old find["_medic", 0]) > -1) then {
 			_helmet_new = _helmet_new + "_medic";
 		};
 		// ------- vest -------------------------------------------------------------------------------
-		if ((player_vest_old find["_ar", 0]) > 0) then {
+		if ((player_vest_old find["_ar", 0]) > -1) then {
 			_vest_new = _vest_new + "_ar";
 		};
-		if ((player_vest_old find["_lr", 0]) > 0) then {
+		if ((player_vest_old find["_lr", 0]) > -1) then {
 			_vest_new = _vest_new + "_lr";
 		};
-		if ((player_vest_old find["_rf", 0]) > 0) then {
+		if ((player_vest_old find["_rf", 0]) > -1) then {
 			_vest_new = _vest_new + "_rf";
 		};
 	};
@@ -205,7 +203,10 @@ if !(_skip) then {
 	// load items in new uniform
 	{player addItemToUniform _x} forEach player_items_uniform;
 	{player addItemToVest _x} forEach player_items_vest;
-	{player addItemToBackpack _x} forEach player_items_pack;
+	// For para, the pack items already went in the chest pack
+	if (_camo isNotEqualTo "para") then {
+		{player addItemToBackpack _x} forEach player_items_pack;
+	};
 };
 
 // Set back patch

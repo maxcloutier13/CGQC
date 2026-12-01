@@ -9,5 +9,6 @@
 #define REQUIRED_VERSION 1.88
 
 
-#define DEBUG_MODE_FULL
+// Uncomment for development builds: enables all LOG/TRACE output in the RPT
+//#define DEBUG_MODE_FULL
 //#define DEBUG_MODE_NORMAL

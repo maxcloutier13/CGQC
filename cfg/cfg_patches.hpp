@@ -13,6 +13,9 @@ class CfgPatches
 		// Required addons, used for setting load order.
 		// When any of the addons is missing, pop-up warning will appear when launching the game.
 		requiredAddons[] = {"cba_main",
+							"ace_common",
+							"ace_arsenal",
+							"acre_api",
 							"ace_hearing",
 							"ace_captives",
 							"ace_maptools",

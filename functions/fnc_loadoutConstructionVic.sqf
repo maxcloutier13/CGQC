@@ -4,8 +4,7 @@
 params ["_unit_array", ["_type", "basic"]];
 _const_unit = _unit_array select 0;
 if (not local _const_unit) exitWith {};
-waitUntil {!isNil "cgqc_start_postInitClient_done"};
-waitUntil {cgqc_start_postInitClient_done};
+waitUntil {!isNil "cgqc_start_settings_done" && {cgqc_start_settings_done}}; // Only needs CBA settings. Was waiting on postInitClient, which never runs on a dedicated server
 LOG_2("[loadoutConstructionVic] %1/%2 started", _const_unit, _type);
 // Arsenal
 //[_const_unit,"cgqc_box_mk2_arsenal",1] call grad_fortifications_fnc_addFort;

@@ -17,6 +17,7 @@ if (isServer) then {
 cgqc_start_preInit_done = false;
 cgqc_start_postInitClient_done = false;
 cgqc_start_postInitServer_done = false;
+cgqc_start_settings_done = false; // CBA settings are final (set by the CBA_settingsInitialized handler below)
 cgqc_start_2023_preInit_done = false;
 
 // *** Stats  **********************
@@ -46,19 +47,14 @@ cgqc_player_patch = "";
 cgqc_player_patch_found = false;
 cgqc_custom_playername = "";
 cgqc_player_crate = false;
-player setVariable ["cgqc_player_rank", 0, true];
+// (player variable moved to XEH_postInitClient: player is null during preInit)
 cgqc_player_rank_name = "";
 cgqc_player_rank_found = false;
 cgqc_player_rank_unknown = false;
-player setVariable ["cgqc_player_isSL", false, true];
-player setVariable ["cgqc_player_isTL", false, true];
-player setVariable ["cgqc_player_is2IC", false, true];
+// (player variables moved to XEH_postInitClient: player is null during preInit)
 cgqc_player_role = "Unknown";
 cgqc_player_role_optic = 0;
-player setVariable ["cgqc_player_role", cgqc_player_role, true];
-player setVariable ["cgqc_player_role_optic", cgqc_player_role_optic, true];
-player setVariable ["CGQC_player_teamColor", "MAIN", true];
-player setVariable ["cgqc_player_roleType", "None", true];
+// (player variables moved to XEH_postInitClient: player is null during preInit)
 cgqc_player_beret = "";
 cgqc_player_beret_name = "";
 cgqc_player_chill = false;
@@ -67,7 +63,7 @@ cgqc_player_oldNvg = "";
 cgqc_player_oldFace = "";
 cgqc_player_slinged_helmet = "";
 cgqc_player_max = false;
-cgqc_player_group = createGroup west;
+cgqc_player_group = grpNull; // Set to the player's group in XEH_postInitClient
 cgqc_player_groupID = 0;
 cgqc_player_acre_setup = false;
 cgqc_player_radio_names = false;
@@ -184,7 +180,7 @@ cgqc_location_us = [
 ];*/
 
 // Wakeup
-player setVariable ["cgqc_player_wakeup_time", 0, true];
+// (player variable moved to XEH_postInitClient: player is null during preInit)
 
 cgqc_subskills = [
 	"aimingAccuracy", "aimingShake", "aimingSpeed", "spotDistance", "spotTime",
@@ -535,15 +531,7 @@ cgqc_mapOpen = addMissionEventHandler ["Map", {
     //hint format ["Player %1 opened the ACE medical menu of player %2.", name _acePlayer, name _targetPlayer];
 }] call CBA_fnc_addEventHandler;
 
-// Event to catch the player's controlled UAV
-player addEventHandler ["VisionModeChanged", {
-	params ["_person", "_visionMode", "_TIindex", "_visionModePrev", "_TIindexPrev", "_vehicle", "_turret"];
-	if !(alive player) exitWith {};
-	if (_vehicle isEqualTo (getConnectedUAV player)) then {
-		cgqc_player_uav = _vehicle;
-	};
-}];
-
+// (UAV VisionModeChanged handler moved to XEH_postInitClient: player is null during preInit)
 
 // Shot hit to spotter
 ["cgqc_event_showHitToSpotter", {
@@ -583,39 +571,7 @@ player addEventHandler ["VisionModeChanged", {
 _menu_name = "[CGQC Zeus] Mission Settings";
 
 
-/*
-// Options CBA
-Parameters
-_setting	Unique setting name.  Matches resulting variable name STRING
-_settingType	Type of setting.  Can be “CHECKBOX”, “EDITBOX”, “LIST”, “SLIDER” or “COLOR” STRING
-_title	Display name or display name + tooltip (optional, default: same as setting name) <STRING, ARRAY>
-_category	Category for the settings menu + optional sub-category <STRING, ARRAY>
-_valueInfo	Extra properties of the setting depending of _settingType.  See examples below <ANY>
-_isGlobal	1: all clients share the same setting, 2: setting can’t be overwritten (optional, default: 0) ARRAY
-_script	Script to execute when setting is changed.  (optional) <CODE>
-_needRestart	Setting will be marked as needing mission restart after being changed.  (optional, default false) <BOOL>
-Returns
-_return	Error code <BOOLEAN> true: Success, no error false: Failure, error
-Examples
-// CHECKBOX --- extra argument: default value
-["Test_Setting_1", "CHECKBOX", ["-test checkbox-", "-tooltip-"], "My Category", true] call CBA_fnc_addSetting;
-
-// LIST --- extra arguments: [_values, _valueTitles, _defaultIndex]
-["Test_Setting_2", "LIST",     ["-test list-",     "-tooltip-"], "My Category", [[1, 0], ["enabled","disabled"], 1]] call CBA_fnc_addSetting;
-
-// SLIDER --- extra arguments: [_min, _max, _default, _trailingDecimals, _isPercentage]
-["Test_Setting_3", "SLIDER",   ["-test slider-",   "-tooltip-"], "My Category", [0, 10, 5, 0]] call CBA_fnc_addSetting;
-
-// COLOR PICKER --- extra argument: _color
-["Test_Setting_4", "COLOR",    ["-test color-",    "-tooltip-"], "My Category", [1, 1, 0]] call CBA_fnc_addSetting;
-
-// EDITBOX --- extra argument: default value
-["Test_Setting_5", "EDITBOX",  ["-test editbox-", "-tooltip-"], "My Category", "defaultValue"] call CBA_fnc_addSetting;
-
-// TIME PICKER (time in seconds) --- extra arguments: [_min, _max, _default]
-["Test_Setting_6", "TIME",     ["-test time-",    "-tooltip-"], "My Category", [0, 3600, 60]] call CBA_fnc_addSetting;
-
-*/
+// CBA_fnc_addSetting reference: https://github.com/CBATeam/CBA_A3/wiki/CBA-Settings-System
 //Intro Stuff
 _section_name = "Mission Options";
 
@@ -1170,10 +1126,9 @@ cgqc_unconscious_sounds = [
 #include "\cgqc\cfg\cfg_paxUnits.hpp"
 
 // Loading UI functions
-_landnav = [] spawn compile PreprocessFileLineNumbers "\cgqc\dialogs\landnav_fnc.sqf";
-waitUntil {scriptDone _landnav};
-_convoy = [] spawn compile PreprocessFileLineNumbers "\cgqc\dialogs\convoy_fnc.sqf";
-waitUntil {scriptDone _convoy};
+// These files only define functions: load them directly
+call compile preprocessFileLineNumbers "\cgqc\dialogs\landnav_fnc.sqf";
+call compile preprocessFileLineNumbers "\cgqc\dialogs\convoy_fnc.sqf";
 
 // Loadout functions
 #include "\CGQC\loadouts\vanilla\loadouts.hpp"
@@ -1183,14 +1138,19 @@ waitUntil {scriptDone _convoy};
 #include "\CGQC\loadouts\unsung\loadouts.hpp"
 #include "\CGQC\loadouts\ifa3\loadouts.hpp"
 
-//Sets radio channel names
-[0] spawn CGQC_fnc_nameRadios;
-
-// Set PTT Delay
-_delay = [0.5] call acre_api_fnc_setPTTDelay;
-// Lock superfluous channels
-["globside"] call CGQC_fnc_lockChannels;
-
+// Things that read CBA settings must wait until the settings are final (server/mission values
+// are only guaranteed once CBA_settingsInitialized fires, after preInit, before postInit)
+["CBA_settingsInitialized", {
+	LOG("[CGQC_preInit] CBA settings initialized");
+	//Sets radio channel names
+	[0] call CGQC_fnc_nameRadios;
+	// Set PTT Delay
+	[0.5] call acre_api_fnc_setPTTDelay;
+	// Lock superfluous channels
+	["globside"] call CGQC_fnc_lockChannels;
+	// Everything waiting only on settings can go now
+	cgqc_start_settings_done = true;
+}] call CBA_fnc_addEventHandler;
 // Fonctions customs
 CGQC_int_allHumanPlayers = {
     // Returns all humans
