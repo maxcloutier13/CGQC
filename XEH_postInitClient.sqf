@@ -15,6 +15,26 @@ LOG("[CGQC_PostInitClient] === Started =====================================");
 // set side
 cgqc_player_side = side player;
 
+// Player variables (moved from preInit, where player is still null)
+player setVariable ["cgqc_player_rank", 0, true];
+player setVariable ["cgqc_player_isSL", false, true];
+player setVariable ["cgqc_player_isTL", false, true];
+player setVariable ["cgqc_player_is2IC", false, true];
+player setVariable ["cgqc_player_role", cgqc_player_role, true];
+player setVariable ["cgqc_player_role_optic", cgqc_player_role_optic, true];
+player setVariable ["CGQC_player_teamColor", "MAIN", true];
+player setVariable ["cgqc_player_roleType", "None", true];
+player setVariable ["cgqc_player_wakeup_time", 0, true];
+
+// Event to catch the player's controlled UAV (moved from preInit)
+player addEventHandler ["VisionModeChanged", {
+	params ["_person", "_visionMode", "_TIindex", "_visionModePrev", "_TIindexPrev", "_vehicle", "_turret"];
+	if !(alive player) exitWith {};
+	if (_vehicle isEqualTo (getConnectedUAV player)) then {
+		cgqc_player_uav = _vehicle;
+	};
+}];
+
 // === Check for custom Equipment loadouts  ====================================================================================================
 cgqc_customLoadout = player getVariable ["cgqc_var_startingLoadout", "basic"];
 

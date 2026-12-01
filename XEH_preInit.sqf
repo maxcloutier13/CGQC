@@ -46,19 +46,14 @@ cgqc_player_patch = "";
 cgqc_player_patch_found = false;
 cgqc_custom_playername = "";
 cgqc_player_crate = false;
-player setVariable ["cgqc_player_rank", 0, true];
+// (player variable moved to XEH_postInitClient: player is null during preInit)
 cgqc_player_rank_name = "";
 cgqc_player_rank_found = false;
 cgqc_player_rank_unknown = false;
-player setVariable ["cgqc_player_isSL", false, true];
-player setVariable ["cgqc_player_isTL", false, true];
-player setVariable ["cgqc_player_is2IC", false, true];
+// (player variables moved to XEH_postInitClient: player is null during preInit)
 cgqc_player_role = "Unknown";
 cgqc_player_role_optic = 0;
-player setVariable ["cgqc_player_role", cgqc_player_role, true];
-player setVariable ["cgqc_player_role_optic", cgqc_player_role_optic, true];
-player setVariable ["CGQC_player_teamColor", "MAIN", true];
-player setVariable ["cgqc_player_roleType", "None", true];
+// (player variables moved to XEH_postInitClient: player is null during preInit)
 cgqc_player_beret = "";
 cgqc_player_beret_name = "";
 cgqc_player_chill = false;
@@ -184,7 +179,7 @@ cgqc_location_us = [
 ];*/
 
 // Wakeup
-player setVariable ["cgqc_player_wakeup_time", 0, true];
+// (player variable moved to XEH_postInitClient: player is null during preInit)
 
 cgqc_subskills = [
 	"aimingAccuracy", "aimingShake", "aimingSpeed", "spotDistance", "spotTime",
@@ -535,15 +530,7 @@ cgqc_mapOpen = addMissionEventHandler ["Map", {
     //hint format ["Player %1 opened the ACE medical menu of player %2.", name _acePlayer, name _targetPlayer];
 }] call CBA_fnc_addEventHandler;
 
-// Event to catch the player's controlled UAV
-player addEventHandler ["VisionModeChanged", {
-	params ["_person", "_visionMode", "_TIindex", "_visionModePrev", "_TIindexPrev", "_vehicle", "_turret"];
-	if !(alive player) exitWith {};
-	if (_vehicle isEqualTo (getConnectedUAV player)) then {
-		cgqc_player_uav = _vehicle;
-	};
-}];
-
+// (UAV VisionModeChanged handler moved to XEH_postInitClient: player is null during preInit)
 
 // Shot hit to spotter
 ["cgqc_event_showHitToSpotter", {
