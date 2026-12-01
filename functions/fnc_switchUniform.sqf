@@ -63,13 +63,16 @@ switch (_camo) do {
 			// Keep old mask in backpack
 			player addItemToBackpack player_goggles_old;
 
-			// Diver actions ----------------------------------------
-			// Drop Diving suit ---------------------------------------------------------------------------------------------------------------
-			_action = [ "menu_self_dropDiver", "Remove Diving suit", "CGQC\textures\cgqc_ace_dive", {["diver", false] spawn CGQC_fnc_perksBasic}, {cgqc_perks_diver_suit_on && isTouchingGround player} ] call ace_interact_menu_fnc_createAction;
-			_adding = [ player, 1, ["ACE_SelfActions"], _action ] call  ace_interact_menu_fnc_addActionToObject;
-			// Diver suit back on ---------------------------------------------------------------------------------------------------------------
-			_action = [ "menu_self_kitDiver", "Plongeur: Suit up", "CGQC\textures\cgqc_ace_dive", {["diver", false] spawn CGQC_fnc_switchUniform}, {cgqc_perks_diver && isTouchingGround player} ] call ace_interact_menu_fnc_createAction;
-			_adding = [ player, 1, ["ACE_SelfActions", "menu_self_cgqc"], _action ] call  ace_interact_menu_fnc_addActionToObject;
+			// Diver actions (only once per unit, they were stacking on every suit-up) ----------------
+			if !(player getVariable ["cgqc_diverActions_added", false]) then {
+				player setVariable ["cgqc_diverActions_added", true];
+				// Drop Diving suit ---------------------------------------------------------------------------------------------------------------
+				private _action = [ "menu_self_dropDiver", "Remove Diving suit", "CGQC\textures\cgqc_ace_dive", {["diver", false] spawn CGQC_fnc_perksBasic}, {cgqc_perks_diver_suit_on && isTouchingGround player} ] call ace_interact_menu_fnc_createAction;
+				[ player, 1, ["ACE_SelfActions"], _action ] call ace_interact_menu_fnc_addActionToObject;
+				// Diver suit back on ---------------------------------------------------------------------------------------------------------------
+				_action = [ "menu_self_kitDiver", "Plongeur: Suit up", "CGQC\textures\cgqc_ace_dive", {["diver", false] spawn CGQC_fnc_switchUniform}, {cgqc_perks_diver && isTouchingGround player} ] call ace_interact_menu_fnc_createAction;
+				[ player, 1, ["ACE_SelfActions", "menu_self_cgqc"], _action ] call ace_interact_menu_fnc_addActionToObject;
+			};
 			// Add diver perks
 			cgqc_perks_diver = true;
 			cgqc_perks_diver_suit_on = true;
