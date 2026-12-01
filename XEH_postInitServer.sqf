@@ -15,6 +15,7 @@ addMissionEventHandler ["HandleDisconnect", {
 // Put items in the first container that exists
 cgqc_int_putIncontainer = {
 	params ["_containers", "_item", "_amount"];
+	if (_item isEqualTo "" || {_amount < 1}) exitWith {};
 	private _index = _containers findIf {!isNil "_x" && {!isNull _x}};
 	if (_index < 0) exitWith {};
 	private _container = _containers select _index;
@@ -105,11 +106,11 @@ cgqc_int_addRandomItems = {
 					LOG("[CGQC_Killed] Loot restriction is ON ");
 					// Keep track of items
 					_handgun = handgunWeapon _killed;
-					_handgun_mag = handgunMagazine _killed select 0;
+					_handgun_mag = (handgunMagazine _killed) param [0, ""];
 					_gun = primaryWeapon _killed;
-					_gun_mag = primaryWeaponMagazine _killed select 0;
+					_gun_mag = (primaryWeaponMagazine _killed) param [0, ""];
 					_launcher = secondaryWeapon _killed;
-					_launcher_mag = secondaryWeaponMagazine _killed select 0;
+					_launcher_mag = (secondaryWeaponMagazine _killed) param [0, ""];
 					_uniform = uniformContainer _killed;
 					_vest = vestContainer _killed;
 					_pack = backpackContainer _killed;
@@ -138,25 +139,25 @@ cgqc_int_addRandomItems = {
 							LOG_1("[CGQC_Killed] - Throwables: Giving %1", _x);
 						} forEach _throwables;
 					};
-					if (cgqc_looting_handgun || _handgun isNotEqualTo "") then {
+					if (cgqc_looting_handgun && {_handgun isNotEqualTo ""}) then {
 						LOG("[CGQC_Killed] - Giving handgun and ammo");
 						_handgun_magCount = floor random cgqc_looting_handgun_amnt;
 						_killed addWeapon _handgun;
-						_killed addHandgunItem _handgun_mag;
+						if (_handgun_mag isNotEqualTo "") then {_killed addHandgunItem _handgun_mag;};
 						[[_vest, _pack, _uniform], _handgun_mag, _handgun_magCount] call cgqc_int_putIncontainer;
 					};
-					if (cgqc_looting_gun || _gun isNotEqualTo "") then {
+					if (cgqc_looting_gun && {_gun isNotEqualTo ""}) then {
 						LOG("[CGQC_Killed] - Giving gun and ammo");
 						_gun_magCount = floor random cgqc_looting_gun_amnt;
 						_killed addWeapon _gun;
-						_killed addPrimaryWeaponItem _gun_mag;
+						if (_gun_mag isNotEqualTo "") then {_killed addPrimaryWeaponItem _gun_mag;};
 						[[_vest, _pack, _uniform], _gun_mag, _gun_magCount] call cgqc_int_putIncontainer;
 					};
-					if (cgqc_looting_launcher || _launcher isNotEqualTo "") then {
+					if (cgqc_looting_launcher && {_launcher isNotEqualTo ""}) then {
 						LOG("[CGQC_Killed] - Giving Launcher and ammo");
 						_launcher_magCount = floor random cgqc_looting_launcher_amnt;
 						_killed addWeapon _launcher;
-						_killed addSecondaryWeaponItem _launcher_mag;
+						if (_launcher_mag isNotEqualTo "") then {_killed addSecondaryWeaponItem _launcher_mag;};
 						[[_pack, _vest, _uniform], _launcher_mag, _launcher_magCount] call cgqc_int_putIncontainer;
 					};
 					if (cgqc_looting_common) then {
