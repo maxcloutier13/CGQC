@@ -13,9 +13,11 @@ class Extended_PreInit_EventHandlers
     class CGQC
     {
         // This will be executed once in 3DEN, main menu and before briefing has started for every mission
-        init = "[] spawn CGQC_fnc_preInit";
-        serverInit = "[] spawn CGQC_fnc_preInitServer";
-        clientInit = "[] spawn CGQC_fnc_preInitClient";
+        // Called (unscheduled), not spawned: preInit is then guaranteed to be complete before any
+        // object init, CBA_settingsInitialized and postInit. No sleep/waitUntil at the top level of these files!
+        init = "call CGQC_fnc_preInit";
+        serverInit = "call CGQC_fnc_preInitServer";
+        clientInit = "call CGQC_fnc_preInitClient";
     };
 };
 class Extended_PostInit_EventHandlers
