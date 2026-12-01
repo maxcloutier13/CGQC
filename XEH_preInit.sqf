@@ -620,14 +620,14 @@ Examples
 _section_name = "Mission Options";
 
 ["cgqc_config_droneRestriction", "LIST", ["Drones permis", "Types d'optiques disponibles dans le quick switcher"],
-	[_menu_name, "Drone Restriction"], [[0, 1, 2, 3], ["No Drones", "BlackHornet only", "+Darter", "Unrestricted"], 2], {publicVariable "cgqc_config_droneRestriction"}] call CBA_fnc_addSetting;
+	[_menu_name, "Drone Restriction"], [[0, 1, 2, 3], ["No Drones", "BlackHornet only", "+Darter", "Unrestricted"], 2], 1, {publicVariable "cgqc_config_droneRestriction"}] call CBA_fnc_addSetting;
 
 
 _section_name = "Intro/Cinématiques";
 ["cgqc_config_showIntro", "CHECKBOX", ["Show Intro", "Intro en début de mission"],
     [_menu_name, _section_name], true] call CBA_fnc_addSetting;
 ["cgqc_config_showIntro_type", "LIST", ["Intro Style", "Various Intro styles"],
-  [_menu_name, _section_name], [[0, 1, 2], ["Original/Logo","Flying", "Establishing"], 0], {publicVariable "cgqc_config_showIntro_type"}] call CBA_fnc_addSetting;
+  [_menu_name, _section_name], [[0, 1, 2], ["Original/Logo","Flying", "Establishing"], 0], 1, {publicVariable "cgqc_config_showIntro_type"}] call CBA_fnc_addSetting;
 // Options skippables ===================================================================================================
 ["cgqc_setting_show_transition", "CHECKBOX", ["Show Transition", "Transition lors d'un loadout swtich "],
     [_menu_name, _section_name], true] call CBA_fnc_addSetting;
@@ -992,7 +992,7 @@ _section = "Lootlist Rare";
 
 // Restrictions d'optiques
 ["cgqc_config_scopeRestriction", "LIST", ["Optiques", "Types d'optiques disponibles dans le quick switcher"],
-	[_menu_name, "Weapon Restrictions"], [[0, 1, 2, 3, 4], ["Iron sight", "Dot Only", "Dot + RCO", "Default", "Unlocked"], 3], {publicVariable "cgqc_config_scopeRestriction"}] call CBA_fnc_addSetting;
+	[_menu_name, "Weapon Restrictions"], [[0, 1, 2, 3, 4], ["Iron sight", "Dot Only", "Dot + RCO", "Default", "Unlocked"], 3], 1, {publicVariable "cgqc_config_scopeRestriction"}] call CBA_fnc_addSetting;
 
 _section = "Maximum Mags";
 // Maximum mags ===============================================================================================
@@ -1011,7 +1011,7 @@ _section = "Maximum Mags";
 _menu_name_player = "[CGQC] Player settings";
 
 ["cgqc_flag_mapCenterSetting", "LIST", ["Default Map Centering Mode", "Mode that is set on gamestart"],
-  [_menu_name_player, "Map Centering Mode"], [[0, 1, 2], ["Normal","Last position", "Player"], 0], {["initial"] call CGQC_fnc_centerMap}] call CBA_fnc_addSetting;
+  [_menu_name_player, "Map Centering Mode"], [[0, 1, 2], ["Normal","Last position", "Player"], 0], 0, {["initial"] call CGQC_fnc_centerMap}] call CBA_fnc_addSetting;
 
 _section = "BFT - Blue Force Tracking";
 ["cgqc_bft_initials", "LIST", ["Name type", "Name size on BFT Icons. Normal: full name. Initials: short name. And then no name"],
