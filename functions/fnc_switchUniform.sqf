@@ -34,12 +34,7 @@ switch (_camo) do {
 			_skip_msg = "T'as déja un suit de diver, dummy! Skipping.";
 		};
 		if (_skip) then {
-			// Reset everything as it was...
-			_helmet_new = player_helmet_old;
-			_uniform_new = player_uniform_old;
-			_vest_new = player_vest_old;
-			_backpack_new = player_backpack_old;
-			_goggles_new = player_goggles_old;
+			// Nothing gets changed when skipping
 			[_skip_msg, 0, 0, 2, 2] spawn BIS_fnc_dynamicText;
 		}else{//Keep proceeding
 			["prep"] call CGQC_fnc_switchStuff;
