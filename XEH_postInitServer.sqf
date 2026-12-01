@@ -11,6 +11,34 @@ addMissionEventHandler ["HandleDisconnect", {
 	false;// Prevents from turning into AI
 }];
 
+// Loot helpers (server only). Defined once here instead of on every death, on every machine.
+// Put items in the first container that exists
+cgqc_int_putIncontainer = {
+	params ["_containers", "_item", "_amount"];
+	private _index = _containers findIf {!isNil "_x" && {!isNull _x}};
+	if (_index < 0) exitWith {};
+	private _container = _containers select _index;
+	LOG_3("[CGQC_Killed] - Adding %1 %2 to %3", _amount, _item, _container);
+	_container addItemCargoGlobal [_item, _amount];
+};
+cgqc_int_addRandomItems = {
+	params ["_items", "_chance", "_max", "_containers"];
+	_items = _items splitString ", ";
+	{
+		private _item = trim _x;
+		private _roll = floor random 100;
+		if (_roll < _chance) then {
+			// Win! Adding item
+			LOG_1("Adding %1", _x);
+			private _amount = floor random (_max + 1);
+			if (_amount isEqualTo 0) then {
+				_amount = 1
+			};
+			[_containers, _item, _amount] call cgqc_int_putIncontainer;
+		};
+	} forEach _items;
+};
+
 // Custom eventHandler on all units
 ["CAManBase", "init",
 	{
@@ -20,34 +48,6 @@ addMissionEventHandler ["HandleDisconnect", {
 			cgqc_kill_killer = _killer;
 			cgqc_kill_instigator = _instigator;
 			cgqc_kill_useEffects = _useEffects;
-			cgqc_int_putIncontainer = {
-				params ["_containers", "_item", "_amount"];
-				_count = count _containers;
-				for "_i" from 0 to _count do {
-					_container = _containers select _i;
-					if !(isNil "_container") exitWith {
-					LOG_3("CGQC_Killed] - Adding %1 %2 to %3", _amount, _item, _container);
-					_container addItemCargoGlobal [_item, _amount];
-				};
-			};
-		};
-		cgqc_int_addRandomItems = {
-			params ["_items", "_chance", "_max", "_containers"];
-			_items = _items splitString ", ";
-			{
-				_item = trim _x;
-				_roll = floor random 100;
-				if (_roll < _chance) then {
-					// Win! Adding item
-					LOG_1("Adding %1", _x);
-					_amount = floor random (_max + 1);
-					if (_amount isEqualTo 0) then {
-						_amount = 1
-					};
-					[_containers, _item, _amount] call cgqc_int_putIncontainer;
-				};
-			} forEach _items;
-		};
 		if (isServer) then {
 			LOG("[CGQC_Killed] On server ");
 			if !(isPlayer _killed) then {
